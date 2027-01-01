@@ -18,6 +18,31 @@ test('the command opens the pane, then closes it', async ($, on) => {
   expect(fake.isOpen).toBe(false)
 })
 
+test('a pane opened before the app attaches is not reported as a failure', async ($, on) => {
+  const fake = engine(on)
+  fake.waitsFor = 'no-surface: no surface is attached ($.session.surfaces() is empty)'
+  expect((await $.command.run(COMMAND)).text).toBe(
+    'Active sessions pane opened. It appears once the app connects to this session.',
+  )
+  await fake.clock.settle()
+  expect(fake.runs).toHaveLength(1)
+
+  // The app attaches: the pane goes on refreshing, and the command closes it.
+  fake.waitsFor = undefined
+  await fake.clock.advance(3000)
+  expect(fake.runs).toHaveLength(2)
+  expect((await $.command.run(COMMAND)).text).toBe('Active sessions pane closed.')
+})
+
+test('a pane waiting for another reason says why', async ($, on) => {
+  const fake = engine(on)
+  fake.waitsFor = 'the terminal is too narrow'
+  expect((await $.command.run(COMMAND)).text).toBe(
+    "The Active sessions pane can't be shown yet: the terminal is too narrow",
+  )
+  await fake.clock.settle()
+})
+
 test('it runs `claude agents --json` every 3 seconds, only while the pane is open', async ($, on) => {
   const fake = engine(on)
   await $.session.start(START)

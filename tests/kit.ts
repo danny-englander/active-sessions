@@ -40,6 +40,8 @@ export const engine = (on: On, options: { isScreenReader?: boolean } = {}) => {
     copied: [] as string[],
     toasts: [] as string[],
     opens: [] as { focus?: true }[],
+    /** Why an opened pane waits undrawn; undefined when it is drawn at once. */
+    waitsFor: undefined as string | undefined,
     stateWrites: 0,
     /** Links handed to the system to open. */
     opened: [] as (readonly string[])[],
@@ -69,7 +71,7 @@ export const engine = (on: On, options: { isScreenReader?: boolean } = {}) => {
   })
   on('ui.panes', () => ({
     value: fake.isOpen
-      ? [{ id: ID, title: 'Active sessions', isShown: true, isFocused: true, isPlaced: true }]
+      ? [{ id: ID, title: 'Active sessions', isShown: fake.waitsFor === undefined, isFocused: fake.waitsFor === undefined, isPlaced: fake.waitsFor === undefined }]
       : [],
   }))
   on('state.set', (_, e, next) => {
@@ -81,7 +83,9 @@ export const engine = (on: On, options: { isScreenReader?: boolean } = {}) => {
     fake.isOpen = true
     fake.opens.push(e)
 
-    return { value: { isPlaced: true } }
+    return {
+      value: fake.waitsFor === undefined ? { isPlaced: true } : { isPlaced: false, reason: fake.waitsFor },
+    }
   })
   on('ui.close', () => {
     fake.isOpen = false

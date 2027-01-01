@@ -102,11 +102,14 @@ export const register: Register = on => {
     const opened = await $.ui.open({ id: ID, title: TITLE, focus: true })
     start($)
 
-    return {
-      text: opened.isPlaced
-        ? 'Active sessions pane opened.'
-        : `The Active sessions pane can't be shown yet: ${opened.reason}`,
+    if (opened.isPlaced) return { text: 'Active sessions pane opened.' }
+    // The app can attach just after the command runs. The pane is open by then, and is
+    // drawn as soon as the app attaches, so this is a short wait and not a failure.
+    if (opened.reason.startsWith('no-surface')) {
+      return { text: 'Active sessions pane opened. It appears once the app connects to this session.' }
     }
+
+    return { text: `The Active sessions pane can't be shown yet: ${opened.reason}` }
   })
 
   on('ui.close', { id: ID }, async ($, e, next) => {
