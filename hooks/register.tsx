@@ -1,13 +1,20 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, Timer } from 'claude-code'
+import type { Color, EngineInterface, Register, Timer } from 'claude-code'
 
-import type { ActiveSessionsView } from '../types'
+import type { ActiveSessionsGroup, ActiveSessionsView } from '../types'
 import { openInDesktop } from './open'
 import { GROUPS, labelOf, toRows } from './sessions'
 
 const ID = 'active-sessions'
 const TITLE = 'Active sessions'
 const REFRESH_MS = 3000
+// Theme colors, so they follow the person's theme. Each group has a shape and a heading
+// of its own too, so nothing is told by color alone.
+const LOOKS: Record<ActiveSessionsGroup, { mark: string; color: Color; heading?: Color }> = {
+  'Needs input': { mark: '▲', color: 'warning', heading: 'warning' },
+  Working: { mark: '●', color: 'suggestion', heading: 'suggestion' },
+  Idle: { mark: '○', color: 'inactive' },
+}
 const view = atom(
   { plugin: 'active-sessions', key: 'view' } as const,
   { kind: 'loading' },
@@ -124,7 +131,7 @@ export const register: Register = on => {
       return (
         <Box flexDirection="column">
           {groups.map(({ name, rows }) => (
-            <Text>{name}: {String(rows.length)}</Text>
+            <Text color={LOOKS[name].heading}>{name}: {String(rows.length)}</Text>
           ))}
         </Box>
       )
@@ -138,7 +145,7 @@ export const register: Register = on => {
         <Text dimColor>Choose a session to {e.surface === 'desktop' ? 'open it' : 'copy its name'}.</Text>
         {groups.map(({ name, rows }) => (
           <Box flexDirection="column">
-            <Text weight="semibold">{name} ({String(rows.length)})</Text>
+            <Text color={LOOKS[name].heading} weight="semibold">{name} ({String(rows.length)})</Text>
             {rows.map(row => {
               const press = async ({ surface }: { surface: typeof e.surface }) => {
                 if (surface === 'desktop') {
@@ -159,16 +166,21 @@ export const register: Register = on => {
                 <Button key={row.id} plain label={labelOf(row)} onPress={press} />
               ) : (
                 <Button key={row.id} plain label={labelOf(row)} onPress={press}>
-                  <Box flexDirection="column" width="100%">
-                    <Box justifyContent="space-between" columnGap={2}>
-                      <Box flexShrink={1}>
-                        <Text wrap="truncate">{row.name}</Text>
-                      </Box>
-                      <Box flexShrink={0}>
-                        <Text tabular>{row.open}</Text>
-                      </Box>
+                  <Box width="100%">
+                    <Box width={2} flexShrink={0}>
+                      <Text color={LOOKS[name].color}>{LOOKS[name].mark}</Text>
                     </Box>
-                    <Text dimColor wrap="truncate-start">{row.folder}</Text>
+                    <Box flexDirection="column" flexGrow={1} flexShrink={1} minWidth={0}>
+                      <Box justifyContent="space-between" columnGap={2}>
+                        <Box flexShrink={1}>
+                          <Text wrap="truncate">{row.name}</Text>
+                        </Box>
+                        <Box flexShrink={0}>
+                          <Text tabular>{row.open}</Text>
+                        </Box>
+                      </Box>
+                      <Text dimColor wrap="truncate-start">{row.folder}</Text>
+                    </Box>
                   </Box>
                 </Button>
               )
