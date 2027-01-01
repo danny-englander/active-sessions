@@ -7,6 +7,8 @@
 
 A [Claude Code](https://claude.com/claude-code) mod that lists your active sessions in a pane beside the transcript, in the terminal and in the Desktop app.
 
+<img src="docs/active-sessions.png" width="600" alt="The Active sessions pane in the Desktop app. One session is under Working and 15 are under Idle. Each row shows the session's name, its folder and how long it has been open, such as open 14h 55m.">
+
 Sessions are in three groups:
 
 | Group | What is in it |
@@ -27,6 +29,21 @@ In Claude Code in a terminal, run:
 
 In the Desktop app, select **+** next to the prompt box, then **Plugins**. Select **Add marketplace** and enter `danny-englander/active-sessions`, then select **Add plugin**.
 
+### Install from a local copy
+
+To install from a clone instead, such as to change the mod for yourself:
+
+```bash
+git clone https://github.com/danny-englander/active-sessions.git
+claude plugin install active-sessions --marketplace ./active-sessions
+```
+
+Claude Code reads the mod from that folder, so keep the folder where it is. After you change or pull the code, run `/reload-plugins` in a terminal session, or start a new session.
+
+To remove the mod, run `claude plugin uninstall active-sessions`.
+
+### Requirements
+
 The mod runs `claude agents --json`, so the `claude` command has to be on your `PATH`. If it isn't, or the command fails, the pane shows the error.
 
 ## Use
@@ -46,7 +63,7 @@ The accessibility tests check what the mod hands to each app: labels, reading or
 
 ## Develop
 
-Use the Node version in `.nvmrc`. To try the mod from a clone:
+Use the Node version in `.nvmrc`. To try the mod from a clone for one session, without installing it:
 
 ```bash
 claude --plugin-dir .
