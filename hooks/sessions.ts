@@ -52,6 +52,26 @@ export const openFor = (ms: number): { open: string; spokenOpen: string } => {
   }
 }
 
+/**
+ * Gives each folder a number no other open folder has. One that had a number keeps it, so
+ * colors stay put as sessions come and go; new ones take the lowest free, in the order given.
+ */
+export const giveHues = (folders: readonly string[], held: ReadonlyMap<string, number>): Map<string, number> => {
+  const hues = new Map([...held].filter(([folder]) => folders.includes(folder)))
+  for (const folder of folders) {
+    if (hues.has(folder)) continue
+    const taken = new Set(hues.values())
+    let hue = 0
+    while (taken.has(hue)) hue += 1
+    hues.set(folder, hue)
+  }
+
+  return hues
+}
+
+/** The numbers given so far, kept between refreshes. */
+let hues = new Map<string, number>()
+
 /** Reads the command's output into rows, in the order the pane draws them. Throws when it is not a list. */
 export const toRows = (json: string, now: number, home: string | undefined): ActiveSessionsRow[] => {
   let listed: unknown
@@ -62,7 +82,7 @@ export const toRows = (json: string, now: number, home: string | undefined): Act
   }
   if (!Array.isArray(listed)) throw new Error('`claude agents --json` did not print a list of sessions.')
 
-  return (listed as Session[])
+  const sessions = (listed as Session[])
     .filter(session => !ENDED.includes(String(session.state)) && !ENDED.includes(String(session.status)))
     .map((session, index) => {
       const startedAt = new Date(session.startedAt as number | string).getTime()
@@ -83,11 +103,20 @@ export const toRows = (json: string, now: number, home: string | undefined): Act
         },
       }
     })
+
+  const oldestFirst = [...sessions].sort((a, b) => a.startedAt - b.startedAt)
+  hues = giveHues(oldestFirst.map(({ row }) => row.folder).filter(folder => folder !== '~'), hues)
+
+  return sessions
     .sort(
       (a, b) =>
         GROUPS.indexOf(a.row.group) - GROUPS.indexOf(b.row.group) || b.startedAt - a.startedAt,
     )
-    .map(({ row }) => row)
+    .map(({ row }) => {
+      const hue = hues.get(row.folder)
+
+      return hue === undefined ? row : { ...row, hue }
+    })
 }
 
 /** A row's accessible name. */

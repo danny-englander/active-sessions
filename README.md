@@ -7,7 +7,7 @@
 
 A [Claude Code](https://claude.com/claude-code) mod that lists your active sessions in a pane beside the transcript, in the terminal and in the Desktop app.
 
-<img src="docs/active-sessions.png" width="600" alt="The Active sessions pane in the Desktop app. One session is under Working and 15 are under Idle. The marks and headings are colored from your theme. Each row shows the session's name, its folder and how long it has been open, such as open 14h 55m.">
+<img src="docs/active-sessions.png" width="600" alt="The Active sessions pane in the Desktop app. One session is under Working and 15 are under Idle. The marks and headings are colored from your theme. Each open project's folder has a color of its own, so sessions in the same project are easy to spot. Each row shows the session's name, its folder and how long it has been open, such as open 14h 55m.">
 
 Sessions are in three groups:
 
