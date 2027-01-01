@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 import type { Plugin } from 'claude-code/testing'
 
-import { openFor, shortFolder } from '../hooks/sessions'
+import { giveHues, openFor, shortFolder } from '../hooks/sessions'
 import { ago, COMMAND, engine, LABELS, pane } from './kit'
 
 const START = { cwd: '/', surface: 'desktop', isInteractive: true } as const
@@ -245,4 +245,32 @@ test('times use the two largest units', () => {
   expect(at(9, 0, 5)).toBe('open 9d')
   expect(at(0, 3, 5)).toBe('open 3h 5m')
   expect(at(0, 0, 0)).toBe('open <1m')
+})
+
+test('each open project keeps its own color as others come and go', () => {
+  const first = giveHues(['a', 'b', 'a', 'c'], new Map())
+  expect([...first]).toEqual([['a', 0], ['b', 1], ['c', 2]])
+
+  // `a` closed and `d` opened: `b` and `c` stay as they were, and `d` takes the free color.
+  const second = giveHues(['b', 'c', 'd'], first)
+  expect(second.get('b')).toBe(1)
+  expect(second.get('c')).toBe(2)
+  expect(second.get('d')).toBe(0)
+})
+
+test('the home folder is not a project, so it takes no color', async ($, on) => {
+  const fake = engine(on)
+  await $.command.run(COMMAND)
+  await fake.clock.settle()
+
+  const ui = await $.ui.mount({ ...pane(), surface: 'desktop' })
+  // The whole text, since `~/Projects` has a `~` in it too.
+  const texts = await ui.findAll({ type: 'Text' })
+  const home = texts.find(({ children }) => children.join('') === '~')
+  expect(home).toBeDefined()
+  expect(home?.props.color).toBeUndefined()
+  expect(home?.props.dimColor).toBe(true)
+  const project = await ui.find({ type: 'Text', text: 'site/docs' })
+  expect(project?.props.color).toBe('planMode')
+  await ui.unmount()
 })

@@ -8,6 +8,8 @@ export type ActiveSessionsRow = {
   name: string
   folder: string
   group: ActiveSessionsGroup
+  /** Which color the folder is drawn in: its own among the projects open now. None for the home folder. */
+  hue?: number
   /** As drawn: "open 9d 19h". */
   open: string
   /** As a screen reader says it: "open 9 days 19 hours". */

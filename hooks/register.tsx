@@ -15,10 +15,23 @@ const LOOKS: Record<ActiveSessionsGroup, { mark: string; color: Color; heading?:
   Working: { mark: '●', color: 'suggestion', heading: 'suggestion' },
   Idle: { mark: '○', color: 'inactive' },
 }
+// One for each open project, cyan and magenta first. Theme colors again: a fixed color
+// that reads well on a dark background is too faint on a light one. Yellow is left to
+// "Needs input". Past the last, they start over in italics.
+const FOLDER_COLORS: readonly Color[] = [
+  'planMode', 'bashBorder', 'merged', 'claude', 'ide', 'success', 'error', 'remember',
+]
+const folderLook = (hue: number | undefined) =>
+  hue === undefined
+    ? { dimColor: true }
+    : {
+        color: FOLDER_COLORS[hue % FOLDER_COLORS.length],
+        italic: Math.floor(hue / FOLDER_COLORS.length) % 2 === 1,
+      }
 const view = atom(
   { plugin: 'active-sessions', key: 'view' } as const,
   { kind: 'loading' },
-  { shape: 'view-2' },
+  { shape: 'view-3' },
 )
 
 let timer: Timer | undefined
@@ -179,7 +192,7 @@ export const register: Register = on => {
                           <Text tabular>{row.open}</Text>
                         </Box>
                       </Box>
-                      <Text dimColor wrap="truncate-start">{row.folder}</Text>
+                      <Text {...folderLook(row.hue)} wrap="truncate-start">{row.folder}</Text>
                     </Box>
                   </Box>
                 </Button>

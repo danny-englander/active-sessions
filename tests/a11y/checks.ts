@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { COMMAND, engine, LABELS, pane, SESSIONS } from '../kit'
+import { COMMAND, engine, LABELS, NOW, pane, SESSIONS } from '../kit'
 
 type Element = { type: string; props: Record<string, unknown>; children: unknown[] }
 
@@ -135,6 +135,34 @@ export const checks = (surface: 'terminal' | 'desktop') => {
     }
     // The mark is drawn, and never part of what is read out.
     for (const row of await ui.findAll({ type: 'Button' })) expect(row.props.label).not.toMatch(/[▲●○]/)
+    await ui.unmount()
+  })
+
+  test(`${surface}: each project has its own folder color, and the folder is always written out`, async ($, on) => {
+    const fake = engine(on)
+    const folders = Array.from({ length: 10 }, (_, i) => `/Users/sam/Projects/p${i}`)
+    fake.command = () => ({
+      stdout: JSON.stringify(
+        [...folders, ...folders].map((cwd, i) => ({ sessionId: `s${i}`, name: `Session ${i}`, cwd, startedAt: NOW - i, status: 'idle' })),
+      ),
+    })
+    await $.command.run(COMMAND)
+    await fake.clock.settle()
+    const ui = await $.ui.mount({ ...pane(), surface })
+
+    const looks = new Map<string, Set<string>>()
+    for (const { children, props } of await ui.findAll({ type: 'Button' })) {
+      const folder = String(props.label).split(', ')[1] ?? ''
+      const text = elements(children).find(one => one.type === 'Text' && one.children.join('') === folder)
+      expect(text).toBeDefined()
+      // Never the color that means "Needs input".
+      expect(text?.props.color).not.toBe('warning')
+      looks.set(folder, (looks.get(folder) ?? new Set()).add(`${text?.props.color} ${text?.props.italic}`))
+    }
+    expect(looks.size).toBe(folders.length)
+    const all = [...looks.values()].map(seen => [...seen])
+    expect(all.every(seen => seen.length === 1)).toBe(true)
+    expect(new Set(all.flat()).size).toBe(folders.length)
     await ui.unmount()
   })
 
