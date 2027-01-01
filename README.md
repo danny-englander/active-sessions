@@ -63,14 +63,14 @@ The mod runs `claude agents --json`, so the `claude` command has to be on your `
 ## Use
 
 - Run `/active-sessions` to open the pane. Run it again to close it.
-- In the Desktop app, press a row to open that session. If the app doesn't have it, such as one running in a terminal, its name is copied instead.
+- In the Desktop app, press a row to open that session. Sessions running in a terminal are marked "in a terminal". The app can't open those, or any other session it doesn't have, so pressing one copies its name instead.
 - In the terminal, press a row to copy that session's name.
 - Minimize the pane in the Desktop app to see only how many sessions are in each group.
 
 ## Accessibility
 
 - **Keyboard:** opening the pane moves the keyboard to it when the prompt is empty. Tab moves between rows, Enter presses the row and Esc returns to the prompt. In the terminal, Ctrl+X then Tab also moves to the pane.
-- **Screen readers:** each row's label gives its name, folder, group and time, such as "Fix the build, Projects/api, Working, open 2 hours 5 minutes". In the terminal's screen reader mode, rows are drawn as that full label.
+- **Screen readers:** each row's label gives its name, folder, group and time, such as "Fix the build, Projects/api, Working, open 2 hours 5 minutes". In the Desktop app, the label of a session running in a terminal says so too. In the terminal's screen reader mode, rows are drawn as that full label.
 - **Refreshing:** the pane is redrawn only when something in it changes, and focus stays on the same session when its row moves.
 
 The accessibility tests check what the mod hands to each app: labels, reading order, focusable rows and text alternatives to color. They don't check how the terminal or the Desktop app then draws it.

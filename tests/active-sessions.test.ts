@@ -16,6 +16,7 @@ test('the command opens the pane, then closes it', async ($, on) => {
 
   expect((await $.command.run(COMMAND)).text).toBe('Active sessions pane closed.')
   expect(fake.isOpen).toBe(false)
+  await fake.clock.settle()
 })
 
 test('a pane opened before the app attaches is not reported as a failure', async ($, on) => {
@@ -227,6 +228,45 @@ for (const [what, desktop] of CANNOT_OPEN) {
     await ui.unmount()
   })
 }
+
+test('in Desktop, a terminal session is marked, and pressing it says where it is', async ($, on) => {
+  const fake = engine(on)
+  fake.terminalPids = [102]
+  await $.command.run(COMMAND)
+  await fake.clock.settle()
+
+  const ui = await $.ui.mount({ ...pane(), surface: 'desktop' })
+  const marked = (await ui.findAll({ type: 'Button' })).filter(row => row.text.includes('in a terminal'))
+  expect(marked.map(row => row.props.label)).toEqual([
+    'Fix the build, Projects/api, Working, in a terminal, open 2 hours 5 minutes',
+  ])
+  await ui.press({ key: 'busy' })
+  expect(fake.opened).toEqual([])
+  expect(fake.copied).toEqual(['Fix the build'])
+  expect(fake.toasts).toEqual(['"Fix the build" is running in a terminal. Name copied.'])
+  await ui.unmount()
+})
+
+test('in the terminal, terminal sessions are not marked', async ($, on) => {
+  const fake = engine(on)
+  fake.terminalPids = [102]
+  await $.command.run(COMMAND)
+  await fake.clock.settle()
+
+  const ui = await $.ui.mount({ ...pane(), surface: 'terminal' })
+  expect((await ui.findAll({ type: 'Button' })).map(row => row.props.label)).toEqual(LABELS)
+  expect(await ui.find({ type: 'Text', text: 'in a terminal' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test("each session's record is read once, not on every refresh", async ($, on) => {
+  const fake = engine(on)
+  await $.command.run(COMMAND)
+  await fake.clock.settle()
+  expect(fake.reads).toHaveLength(LABELS.length)
+  await fake.clock.advance(9000)
+  expect(fake.reads).toHaveLength(LABELS.length)
+})
 
 test('in the terminal, pressing a row copies the session name and says so', async ($, on) => {
   const fake = engine(on)

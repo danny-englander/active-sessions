@@ -42,6 +42,10 @@ export const engine = (on: On, options: { isScreenReader?: boolean } = {}) => {
     opens: [] as { focus?: true }[],
     /** Why an opened pane waits undrawn; undefined when it is drawn at once. */
     waitsFor: undefined as string | undefined,
+    /** The sessions started in a terminal, by process; the rest were started in the Desktop app. */
+    terminalPids: [] as number[],
+    /** Session records read. */
+    reads: [] as string[],
     stateWrites: 0,
     /** Links handed to the system to open. */
     opened: [] as (readonly string[])[],
@@ -68,6 +72,15 @@ export const engine = (on: On, options: { isScreenReader?: boolean } = {}) => {
     const { text, isError = false } = fake.desktop()
 
     return { value: { content: [{ type: 'text', text }], isError } }
+  })
+  on('fs.read', (_, e) => {
+    fake.reads.push(e.path)
+    const pid = Number(/^\/Users\/sam\/\.claude\/sessions\/(\d+)\.json$/.exec(e.path)?.[1])
+    const session = SESSIONS.find(one => one.pid === pid)
+    if (session === undefined) return { deny: 'no such file' }
+    const entrypoint = fake.terminalPids.includes(pid) ? 'cli' : 'claude-desktop'
+
+    return { value: JSON.stringify({ pid, sessionId: session.sessionId, entrypoint }) }
   })
   on('ui.panes', () => ({
     value: fake.isOpen
