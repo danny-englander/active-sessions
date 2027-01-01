@@ -21,17 +21,31 @@ Each row shows the session's name, the last two folders of its path and how long
 
 ## Install
 
-In Claude Code in a terminal, run:
+Choose one of these. Each installs the same mod.
 
+**From your shell**, such as Terminal or iTerm, before you start Claude Code:
+
+```bash
+claude plugin install active-sessions --marketplace danny-englander/claude-mod-active-code-sessions
 ```
+
+**From inside Claude Code**, if you already have a `claude` session open in a terminal. Type this at the Claude Code prompt, not at your shell prompt:
+
+```text
 /plugin install active-sessions --marketplace danny-englander/claude-mod-active-code-sessions
 ```
 
-In the Desktop app, select **+** next to the prompt box, then **Plugins**. Select **Add marketplace** and enter `danny-englander/claude-mod-active-code-sessions`, then select **Add plugin**.
+**From the Desktop app:**
+
+1. Select **+** next to the prompt box, then **Plugins**.
+2. Select **Add marketplace** and enter `danny-englander/claude-mod-active-code-sessions`.
+3. Select **Add plugin**.
+
+Then start a new session and run `/active-sessions` in it to open the pane.
 
 ### Install from a local copy
 
-To install from a clone instead, such as to change the mod for yourself:
+To install from a clone instead, such as to change the mod for yourself, run these in your shell:
 
 ```bash
 git clone https://github.com/danny-englander/claude-mod-active-code-sessions.git
@@ -40,7 +54,7 @@ claude plugin install active-sessions --marketplace ./claude-mod-active-code-ses
 
 Claude Code reads the mod from that folder, so keep the folder where it is. After you change or pull the code, run `/reload-plugins` in a terminal session, or start a new session.
 
-To remove the mod, run `claude plugin uninstall active-sessions`.
+To remove the mod, run `claude plugin uninstall active-sessions` in your shell.
 
 ### Requirements
 
