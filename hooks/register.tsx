@@ -2,8 +2,8 @@ import { atom, read, update } from 'claude-code'
 import type { Color, EngineInterface, Register, Timer } from 'claude-code'
 
 import type { ActiveSessionsGroup, ActiveSessionsView } from '../types'
-import { openInDesktop } from './open'
-import { GROUPS, labelOf, toRows } from './sessions'
+import { isInTerminal, openInDesktop } from './open'
+import { GROUPS, IN_TERMINAL, labelOf, toRows } from './sessions'
 
 const ID = 'active-sessions'
 const TITLE = 'Active sessions'
@@ -31,7 +31,7 @@ const folderLook = (hue: number | undefined) =>
 const view = atom(
   { plugin: 'active-sessions', key: 'view' } as const,
   { kind: 'loading' },
-  { shape: 'view-3' },
+  { shape: 'view-4' },
 )
 
 let timer: Timer | undefined
@@ -47,7 +47,13 @@ const load = async ($: EngineInterface): Promise<ActiveSessionsView> => {
     }
     const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE'))
 
-    return { kind: 'ready', rows: toRows(ran.stdout, await $.clock.now(), home) }
+    const rows = await Promise.all(
+      toRows(ran.stdout, await $.clock.now(), home).map(async row =>
+        (await isInTerminal($, row)) ? { ...row, isInTerminal: true as const } : row,
+      ),
+    )
+
+    return { kind: 'ready', rows }
   } catch (error) {
     return { kind: 'error', message: error instanceof Error ? error.message : String(error) }
   }
@@ -163,12 +169,21 @@ export const register: Register = on => {
           <Box flexDirection="column">
             <Text color={LOOKS[name].heading} weight="semibold">{name} ({String(rows.length)})</Text>
             {rows.map(row => {
+              // Only the Desktop app opens sessions, so only there does it matter which it can't.
+              const saysTerminal = e.surface === 'desktop' && row.isInTerminal === true
+              const label = labelOf(row, saysTerminal)
               const press = async ({ surface }: { surface: typeof e.surface }) => {
                 if (surface === 'desktop') {
                   if (row.id === (await $.session.id())) return $.ui.toast(`You're already in "${row.name}"`)
                   if (await openInDesktop($, row)) return
                 }
                 const copied = await $.ui.copy({ text: row.name, surface })
+                if (surface === 'desktop' && row.isInTerminal) {
+                  return $.ui.toast(
+                    `"${row.name}" is running in a terminal. ` +
+                      (copied.isCopied ? 'Name copied.' : `Couldn't copy its name (${copied.reason}).`),
+                  )
+                }
                 const why = surface === 'desktop' ? `Couldn't open "${row.name}" here. ` : ''
                 $.ui.toast(
                   why +
@@ -179,9 +194,9 @@ export const register: Register = on => {
               }
 
               return isSpoken ? (
-                <Button key={row.id} plain label={labelOf(row)} onPress={press} />
+                <Button key={row.id} plain label={label} onPress={press} />
               ) : (
-                <Button key={row.id} plain label={labelOf(row)} onPress={press}>
+                <Button key={row.id} plain label={label} onPress={press}>
                   <Box width="100%">
                     <Box width={2} flexShrink={0}>
                       <Text color={LOOKS[name].color}>{LOOKS[name].mark}</Text>
@@ -195,7 +210,16 @@ export const register: Register = on => {
                           <Text tabular>{row.open}</Text>
                         </Box>
                       </Box>
-                      <Text {...folderLook(row.hue)} wrap="truncate-start">{row.folder}</Text>
+                      <Box justifyContent="space-between" columnGap={2}>
+                        <Box flexShrink={1}>
+                          <Text {...folderLook(row.hue)} wrap="truncate-start">{row.folder}</Text>
+                        </Box>
+                        {saysTerminal && (
+                          <Box flexShrink={0}>
+                            <Text dimColor>{IN_TERMINAL}</Text>
+                          </Box>
+                        )}
+                      </Box>
                     </Box>
                   </Box>
                 </Button>

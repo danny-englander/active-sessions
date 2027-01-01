@@ -33,3 +33,32 @@ export async function openInDesktop($: EngineInterface, row: ActiveSessionsRow):
     return false
   }
 }
+
+/** Sessions already known to be in a terminal or not, which never changes while one runs. */
+const known = new Map<string, boolean>()
+
+/**
+ * Says whether a row's session was started in a terminal, from the record Claude Code keeps
+ * of each running session. False when there is no record to read, so nothing is claimed.
+ */
+export async function isInTerminal($: EngineInterface, row: ActiveSessionsRow): Promise<boolean> {
+  if (row.pid === undefined) return false
+  const key = `${row.pid} ${row.id}`
+  const held = known.get(key)
+  if (held !== undefined) return held
+  try {
+    const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE'))
+    const folder = (await $.env.get('CLAUDE_CONFIG_DIR')) ?? `${home}/.claude`
+    const record = JSON.parse(await $.fs.read(`${folder}/sessions/${row.pid}.json`)) as {
+      sessionId?: unknown
+      entrypoint?: unknown
+    }
+    // A record left by an earlier process with the same number says nothing of this one.
+    if (record.sessionId !== row.id || typeof record.entrypoint !== 'string') return false
+    known.set(key, record.entrypoint === 'cli')
+
+    return record.entrypoint === 'cli'
+  } catch {
+    return false
+  }
+}

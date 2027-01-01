@@ -6,6 +6,8 @@ export type ActiveSessionsRow = {
   /** The session's process, which is how the Desktop app's own list names it too. */
   pid?: number
   name: string
+  /** Whether it was started in a terminal, so the Desktop app can't open it. */
+  isInTerminal?: true
   folder: string
   group: ActiveSessionsGroup
   /** Which color the folder is drawn in: its own among the projects open now. None for the home folder. */

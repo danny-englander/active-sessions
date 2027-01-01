@@ -119,6 +119,9 @@ export const toRows = (json: string, now: number, home: string | undefined): Act
     })
 }
 
+/** What a terminal session's row says where the others can be opened. */
+export const IN_TERMINAL = 'in a terminal'
+
 /** A row's accessible name. */
-export const labelOf = (row: ActiveSessionsRow): string =>
-  `${row.name}, ${row.folder}, ${row.group}, ${row.spokenOpen}`
+export const labelOf = (row: ActiveSessionsRow, saysTerminal: boolean): string =>
+  [row.name, row.folder, row.group, ...(saysTerminal ? [IN_TERMINAL] : []), row.spokenOpen].join(', ')

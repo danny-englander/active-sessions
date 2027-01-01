@@ -1,6 +1,6 @@
 {
   "name": "active-sessions",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "A pane beside the transcript that lists your active Claude Code sessions, grouped by which ones need input, are working, or are idle.",
   "author": {
     "name": "Danny Englander",
