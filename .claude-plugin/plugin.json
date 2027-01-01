@@ -1,0 +1,14 @@
+{
+  "name": "active-sessions",
+  "version": "0.1.0",
+  "description": "A pane beside the transcript that lists your active Claude Code sessions, grouped by which ones need input, are working, or are idle.",
+  "author": {
+    "name": "Danny Englander",
+    "url": "https://github.com/danny-englander"
+  },
+  "types": "./types/index.d.ts",
+  "homepage": "https://github.com/danny-englander/active-sessions",
+  "repository": "https://github.com/danny-englander/active-sessions",
+  "license": "MIT",
+  "keywords": ["sessions", "agents", "pane", "accessibility"]
+}

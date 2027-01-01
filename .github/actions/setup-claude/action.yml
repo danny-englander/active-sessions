@@ -1,0 +1,15 @@
+name: Set up Claude Code
+description: Installs the Node version in .nvmrc and the Claude Code CLI. The plugin commands need no sign-in.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+
+    - name: Install Claude Code
+      shell: bash
+      run: |
+        npm install -g @anthropic-ai/claude-code
+        claude --version

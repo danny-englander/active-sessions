@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "active-sessions",
+  "description": "active-sessions: see every active Claude Code session in a pane beside the transcript.",
+  "owner": {
+    "name": "Danny Englander",
+    "url": "https://github.com/danny-englander"
+  },
+  "plugins": [
+    {
+      "name": "active-sessions",
+      "description": "A pane beside the transcript that lists your active Claude Code sessions, grouped by which ones need input, are working, or are idle.",
+      "source": "./"
+    }
+  ]
+}
