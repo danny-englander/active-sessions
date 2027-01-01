@@ -7,8 +7,8 @@
     "url": "https://github.com/danny-englander"
   },
   "types": "./types/index.d.ts",
-  "homepage": "https://github.com/danny-englander/active-sessions",
-  "repository": "https://github.com/danny-englander/active-sessions",
+  "homepage": "https://github.com/danny-englander/claude-mod-active-code-sessions",
+  "repository": "https://github.com/danny-englander/claude-mod-active-code-sessions",
   "license": "MIT",
   "keywords": ["sessions", "agents", "pane", "accessibility"]
 }
