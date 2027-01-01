@@ -21,23 +21,21 @@ Each row shows the session's name, the last two folders of its path and how long
 
 ## Install
 
-In these steps, replace `OWNER/REPO` with this repository's owner and name, as they appear in its GitHub address.
-
 In Claude Code in a terminal, run:
 
 ```
-/plugin install active-sessions --marketplace OWNER/REPO
+/plugin install active-sessions --marketplace danny-englander/claude-mod-active-code-sessions
 ```
 
-In the Desktop app, select **+** next to the prompt box, then **Plugins**. Select **Add marketplace** and enter `OWNER/REPO`, then select **Add plugin**.
+In the Desktop app, select **+** next to the prompt box, then **Plugins**. Select **Add marketplace** and enter `danny-englander/claude-mod-active-code-sessions`, then select **Add plugin**.
 
 ### Install from a local copy
 
 To install from a clone instead, such as to change the mod for yourself:
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-claude plugin install active-sessions --marketplace ./REPO
+git clone https://github.com/danny-englander/claude-mod-active-code-sessions.git
+claude plugin install active-sessions --marketplace ./claude-mod-active-code-sessions
 ```
 
 Claude Code reads the mod from that folder, so keep the folder where it is. After you change or pull the code, run `/reload-plugins` in a terminal session, or start a new session.
