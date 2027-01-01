@@ -110,6 +110,34 @@ export const checks = (surface: 'terminal' | 'desktop') => {
     await ui.unmount()
   })
 
+  test(`${surface}: each group has its own shape as well as its own color`, async ($, on) => {
+    const fake = engine(on)
+    await $.command.run(COMMAND)
+    await fake.clock.settle()
+    const ui = await $.ui.mount({ ...pane(), surface })
+
+    const marks = new Map<string, Set<string>>()
+    const colors = new Map<string, Set<unknown>>()
+    for (const row of await ui.findAll({ type: 'Button' })) {
+      const group = String(row.props.label).split(', ')[2] ?? ''
+      const mark = elements(row.children).find(
+        ({ type, props }) => type === 'Text' && props.color !== undefined,
+      )
+      marks.set(group, (marks.get(group) ?? new Set()).add(mark?.children.join('') ?? ''))
+      colors.set(group, (colors.get(group) ?? new Set()).add(mark?.props.color))
+    }
+    // One shape and one color in each group, and none shared between groups.
+    for (const seen of [marks, colors]) {
+      const all = [...seen.values()].map(values => [...values])
+      expect(all.map(values => values.length)).toEqual([1, 1, 1])
+      expect(new Set(all.flat()).size).toBe(3)
+      expect(all.flat().every(Boolean)).toBe(true)
+    }
+    // The mark is drawn, and never part of what is read out.
+    for (const row of await ui.findAll({ type: 'Button' })) expect(row.props.label).not.toMatch(/[▲●○]/)
+    await ui.unmount()
+  })
+
   test(`${surface}: an error says it is one in words, not only in color`, async ($, on) => {
     const fake = engine(on)
     fake.command = () => ({ exitCode: 1, stderr: 'not signed in' })
