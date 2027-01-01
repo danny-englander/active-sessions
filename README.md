@@ -67,6 +67,8 @@ The mod runs `claude agents --json`, so the `claude` command has to be on your `
 - In the terminal, press a row to copy that session's name.
 - Minimize the pane in the Desktop app to see only how many sessions are in each group.
 
+**Tip:** in the Desktop app, keep the list one click away. Run `/active-sessions` in a session you plan to keep, then pin that session in the sidebar. It stays at the top, so you can go back to it whenever you want to get to your other active sessions.
+
 ## Accessibility
 
 - **Keyboard:** opening the pane moves the keyboard to it when the prompt is empty. Tab moves between rows, Enter presses the row and Esc returns to the prompt. In the terminal, Ctrl+X then Tab also moves to the pane.
